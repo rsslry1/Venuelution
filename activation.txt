@@ -1,0 +1,72 @@
+Venuelution Activation Guide
+==========================
+
+This project is a Django web application. It is already configured to use SQLite for local development, so you do not need to set up a MySQL server just to run it.
+
+1) Open a terminal in the project root
+   - Project folder: C:\16. Masteral - AY 2026-2027\Venuelution
+
+2) Create and activate a virtual environment
+   Windows PowerShell:
+   --------------------
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+
+   If PowerShell blocks script execution, run this once:
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+3) Install project dependencies
+   In the activated virtual environment:
+   pip install -r requirements.txt
+
+4) Change to the Django project folder
+   cd src
+
+5) Apply database migrations
+   python manage.py migrate
+
+   If the database file does not exist yet, Django will create it automatically.
+
+6) Create an admin account (optional but recommended)
+   python manage.py createsuperuser
+   Follow the prompts to enter:
+   - Username
+   - Email (optional)
+   - Password
+
+7) Run the application
+   python manage.py runserver 127.0.0.1:8000
+
+8) Open the app in your browser
+   http://127.0.0.1:8000/
+
+   The app redirects to the login page automatically:
+   http://127.0.0.1:8000/accounts/login/
+
+9) Sign in or create a new account
+   - Use the login form to sign in with an existing account
+   - Or use the signup form to register a new user
+   - Admin users can also log in at the Django admin page:
+     http://127.0.0.1:8000/admin/
+
+Common troubleshooting
+----------------------
+- If you see a "command not found" or Python is not recognized, ensure Python is installed and added to PATH.
+- If the virtual environment is not activating, use the Command Prompt version instead of PowerShell:
+  .venv\Scripts\activate.bat
+- If Django is missing, run:
+  pip install -r requirements.txt
+- If migrations fail, make sure you are inside the src folder before running manage.py.
+
+Quick start summary
+-------------------
+cd "C:\16. Masteral - AY 2026-2027\Venuelution"
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cd src
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
+
+Then open:
+http://127.0.0.1:8000/

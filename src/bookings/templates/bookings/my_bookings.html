@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>My bookings | Venuelution</title>
+    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}" />
+    <link rel="stylesheet" href="{% static 'accounts/app.css' %}" />
+  </head>
+  <body>
+    <main class="main-content utility-page">
+      <header class="topbar"><div class="breadcrumb"><a href="{% url 'accounts:dashboard' %}">Dashboard</a><b>/</b> My bookings</div></header>
+      <section class="welcome">
+        <div><p class="section-kicker">Resident booking</p><h1>My booking requests</h1><p>Track every request and its approval status.</p></div>
+        <a class="primary-button" href="{% url 'bookings:create' %}">+ New booking</a>
+      </section>
+      {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+      <section class="panel activity-panel glass-table">
+        <table>
+          <thead><tr><th>Event</th><th>Venue</th><th>Schedule</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for booking in bookings %}
+            <tr>
+              <td><strong>{{ booking.event_name }}</strong><br><small>{{ booking.purpose|truncatechars:70 }}</small></td>
+              <td>{{ booking.venue.name }}</td>
+              <td>{{ booking.start_at|date:"d M Y, H:i" }}<br><small>to {{ booking.end_at|date:"d M Y, H:i" }}</small></td>
+              <td><span class="status equipment">{{ booking.get_status_display }}</span>{% if booking.rejection_reason %}<br><small>{{ booking.rejection_reason }}</small>{% endif %}</td>
+              <td>{% if booking.status != 'cancelled' and booking.status != 'venue_rejected' and booking.status != 'cancellation_requested' %}<a class="action-link" href="{% url 'bookings:cancel' booking.pk %}">Request cancellation</a>{% else %}—{% endif %}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5">You have not submitted a booking request yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>

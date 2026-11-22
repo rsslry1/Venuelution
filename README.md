@@ -227,8 +227,20 @@ Open MySQL or MySQL Workbench and create the project database.
 CREATE DATABASE cultural_booking_db;
 ```
 
-The development project uses SQLite by default. Configure `DATABASES` in
-`src/project/settings.py` when connecting to MySQL.
+The project uses the MySQL `eventmanagement` database configured in
+`src/project/settings.py`. Run migrations to create the tables and install the
+stored procedure:
+
+```bash
+python src/manage.py migrate
+```
+
+`sp_reserve_booking_equipment` is called by the ICONS equipment-ready action.
+It locks the booking and the requested inventory rows, verifies availability,
+and increments the reserved quantities in one database transaction.
+
+`database/procedures.sql` is also provided for viewing or manual installation
+in MySQL Workbench.
 
 ### Step 5: Run Django Migrations
 

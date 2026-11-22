@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calendar | Venuelution</title>
+    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/app.css' %}">
+    <style>
+      .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--line); }
+      .calendar-grid > div { min-height: 130px; padding: 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .calendar-grid .day-name { min-height: auto; background: #f2f4f1; color: var(--muted); font-size: 11px; font-weight: 700; text-align: center; }
+      .calendar-grid .empty { background: #fafbf9; }
+      .calendar-event { display: block; margin-top: 6px; padding: 5px; border-radius: 4px; background: var(--pale); color: var(--forest); font-size: 10px; line-height: 1.35; }
+    </style>
+  </head>
+  <body>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="{% url 'accounts:dashboard' %}">Dashboard</a><b>/</b> Calendar</div>
+      </header>
+      <section class="welcome">
+        <div><p class="section-kicker">Bookings</p><h1>{{ month_name }} {{ year }}</h1><p>All scheduled booking activity you are permitted to view.</p></div>
+        <div><a class="primary-button" href="?year={{ previous_year }}&month={{ previous_month }}">Previous</a> <a class="primary-button" href="?year={{ next_year }}&month={{ next_month }}">Next</a></div>
+      </section>
+      <section class="calendar-grid">
+        <div class="day-name">Mon</div><div class="day-name">Tue</div><div class="day-name">Wed</div><div class="day-name">Thu</div><div class="day-name">Fri</div><div class="day-name">Sat</div><div class="day-name">Sun</div>
+        {% for week in weeks %}
+          {% for day in week %}
+            <div class="{% if not day.number %}empty{% endif %}">
+              {% if day.number %}
+                <strong>{{ day.number }}</strong>
+                {% for booking in day.events %}
+                  <span class="calendar-event">{{ booking.start_at|date:"H:i" }} - {{ booking.event_name }}<br>{{ booking.venue.name }}</span>
+                {% endfor %}
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>

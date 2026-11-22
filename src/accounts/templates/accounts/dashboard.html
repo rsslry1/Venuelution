@@ -43,12 +43,14 @@
             class="nav-item"
             href="{% url 'bookings:equipment_queue' %}"
             ><span class="nav-icon">□</span>{{ primary_nav }}</a
-          ><a class="nav-item" href="{% url 'equipment:availability' %}"
+          ><a class="nav-item" href="{% url 'equipment:inventory' %}"
             ><span class="nav-icon">▦</span>{{ secondary_nav }}</a
           >{% else %}<a
             class="nav-item"
             href="{% url 'accounts:manage_accounts' %}"
             ><span class="nav-icon">○</span>Accounts</a
+          ><a class="nav-item" href="{% url 'venues:manage' %}">Venues</a
+          ><a class="nav-item" href="{% url 'equipment:manage' %}">Equipment inventory</a
           ><a class="nav-item" href="{% url 'bookings:reports' %}"
             ><span class="nav-icon">□</span>Reports</a
           ><a class="nav-item" href="{% url 'bookings:cancellation_queue' %}"
@@ -67,14 +69,9 @@
             </button>
           </form>
           <div class="profile">
-            <span class="avatar"
-              >{{
-              request.user.first_name|default:request.user.username|slice:':1'|upper
-              }}</span
+            <span class="avatar">{{ request.user.first_name|default:request.user.username|slice:':1'|upper }}</span
             ><span
-              ><strong
-                >{{ request.user.get_full_name|default:request.user.username
-                }}</strong
+              ><strong>{{ request.user.get_full_name|default:request.user.username }}</strong
               ><small>{{ role_name }}</small></span
             >
           </div>
@@ -98,10 +95,7 @@
         <section class="welcome">
           <div>
             <p class="section-kicker">{{ role_name }} workspace</p>
-            <h1>
-              {{ greeting }}, {{
-              request.user.first_name|default:request.user.username }}.
-            </h1>
+            <h1>{{ greeting }}, {{ request.user.first_name|default:request.user.username }}.</h1>
             <p>{{ subheading }}</p>
           </div>
           {% if role_key == 'resident' %}<a
@@ -118,8 +112,8 @@
             ><span>+</span>{{ action_label }}</a
           >{% else %}<a
             class="primary-button"
-            href="{% url 'bookings:cancellation_queue' %}"
-            ><span>+</span>{{ action_label }}</a
+            href="{% url 'venues:manage' %}"
+            ><span>+</span>Add venue</a
           >{% endif %}
         </section>
         <section class="metrics">

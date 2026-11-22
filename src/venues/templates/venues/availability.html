@@ -1,0 +1,80 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Venue availability | Venuelution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}" />
+    <link rel="stylesheet" href="{% static 'accounts/app.css' %}" />
+  </head>
+  <body>
+    <main class="main-content utility-page">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <a href="{% url 'accounts:dashboard' %}">Dashboard</a
+          ><b>/</b> Available venues
+        </div>
+      </header>
+      <section class="welcome">
+        <div>
+          <p class="section-kicker">Venue finder</p>
+          <h1>Available venues</h1>
+          <p>Check your preferred event schedule before sending a request.</p>
+        </div>
+      </section>
+      <form class="panel activity-panel availability-filter" method="get">
+        <div>
+          <label for="start-at">Start</label
+          ><input
+            id="start-at"
+            type="datetime-local"
+            name="start_at"
+            value="{{ start_at }}"
+          />
+        </div>
+        <div>
+          <label for="end-at">End</label
+          ><input
+            id="end-at"
+            type="datetime-local"
+            name="end_at"
+            value="{{ end_at }}"
+          />
+        </div>
+        <button class="primary-button" type="submit">Check availability</button>
+      </form>
+      <section class="venue-grid">
+        {% for venue in venues %}
+        <article class="panel venue-card">
+          {% if venue.image %}<img
+            src="{{ venue.image.url }}"
+            alt="{{ venue.name }}"
+          />{% else %}
+          <div class="venue-image-placeholder">Venue</div>
+          {% endif %}
+          <div>
+            <p class="section-kicker">Capacity</p>
+            <h2>{{ venue.name }}</h2>
+            <p>
+              Accommodates up to <strong>{{ venue.capacity }}</strong> guests.
+            </p>
+            <a class="action-link" href="{% url 'bookings:create' %}"
+              >Request this venue</a
+            >
+          </div>
+        </article>
+        {% empty %}
+        <div class="panel activity-panel">
+          No active venues are available for this schedule.
+        </div>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>

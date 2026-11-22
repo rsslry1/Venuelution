@@ -562,6 +562,13 @@ a {
   .sidebar {
     display: none;
   }
+  .sidebar.is-open {
+    position: fixed;
+    z-index: 10;
+    display: flex;
+    width: min(300px, 86vw);
+    box-shadow: 12px 0 30px rgb(38 55 45 / 18%);
+  }
   .main-content {
     padding: 0 25px 40px;
   }

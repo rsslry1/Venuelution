@@ -15,6 +15,7 @@ from venues.models import Venue
 
 from .forms import AccountProvisionForm, SignUpForm
 from .models import AccountProfile
+from .permissions import is_application_administrator
 
 
 class LoginPageView(LoginView):
@@ -65,7 +66,7 @@ def dashboard_view(request):
 
 @login_required
 def manage_accounts(request):
-    if not request.user.is_superuser:
+    if not is_application_administrator(request.user):
         return redirect("accounts:dashboard")
 
     form = AccountProvisionForm(request.POST or None)
@@ -88,7 +89,7 @@ def manage_accounts(request):
 
 @login_required
 def update_account(request, pk):
-    if not request.user.is_superuser or request.method != "POST":
+    if not is_application_administrator(request.user) or request.method != "POST":
         return redirect("accounts:dashboard")
 
     user = User.objects.select_related("account_profile").get(pk=pk)
@@ -108,6 +109,7 @@ def update_account(request, pk):
         messages.success(request, f"{user.username} is now inactive.")
     elif action == "role" and not user.is_superuser:
         allowed_roles = {
+            AccountProfile.Role.ADMINISTRATOR,
             AccountProfile.Role.RESIDENT,
             AccountProfile.Role.VENUE_ADMIN,
             AccountProfile.Role.EQUIPMENT_ADMIN,
@@ -232,6 +234,7 @@ def dashboard_live_data(user, role, context):
             "today_weekday": today.strftime("%A"),
             "today_month_year": today.strftime("%B %Y"),
             "today_label": today.strftime("%A, %d %B"),
+            "unread_notification_count": user.notifications.filter(is_read=False).count(),
         }
     )
     return context

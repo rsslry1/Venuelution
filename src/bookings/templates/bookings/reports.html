@@ -1,0 +1,101 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>System reports | Venuelution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}" />
+    <link rel="stylesheet" href="{% static 'accounts/app.css' %}" />
+  </head>
+  <body>
+    <main class="main-content utility-page">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <a href="{% url 'accounts:dashboard' %}">Administrator</a
+          ><b>/</b> Reports
+        </div>
+      </header>
+      <section class="welcome">
+        <div>
+          <p class="section-kicker">System report</p>
+          <h1>Operational overview</h1>
+          <p>Booking history and current equipment inventory.</p>
+        </div>
+      </section>
+      <section class="panel activity-panel glass-table">
+        <div class="panel-heading">
+          <h2>Bookings</h2>
+          <span>{{ bookings|length }} total</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Resident</th>
+              <th>Venue</th>
+              <th>Schedule</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in bookings %}
+            <tr>
+              <td><strong>{{ booking.event_name }}</strong></td>
+              <td>{{ booking.resident }}</td>
+              <td>{{ booking.venue }}</td>
+              <td>{{ booking.start_at|date:"d M Y, H:i" }}</td>
+              <td>
+                <span class="status equipment"
+                  >{{ booking.get_status_display }}</span
+                >
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5">No booking records.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+      <section class="panel activity-panel glass-table">
+        <div class="panel-heading">
+          <h2>Equipment inventory</h2>
+          <span>{{ equipment|length }} items</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Equipment</th>
+              <th>Category</th>
+              <th>Available</th>
+              <th>Reserved</th>
+              <th>In use</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in equipment %}
+            <tr>
+              <td><strong>{{ item.name }}</strong></td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.available_quantity }}</td>
+              <td>{{ item.reserved_quantity }}</td>
+              <td>{{ item.in_use_quantity }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5">No equipment records.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>

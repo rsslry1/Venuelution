@@ -77,6 +77,7 @@ class SignUpForm(UserCreationForm):
 class AccountProvisionForm(UserCreationForm):
     role = forms.ChoiceField(
         choices=[
+            (AccountProfile.Role.ADMINISTRATOR, "Administrator"),
             (AccountProfile.Role.RESIDENT, "Resident"),
             (AccountProfile.Role.VENUE_ADMIN, "Venue Admin / Cultural Department"),
             (AccountProfile.Role.EQUIPMENT_ADMIN, "Equipment Admin / ICONS Department"),

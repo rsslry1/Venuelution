@@ -1,0 +1,4 @@
+{% load static %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Update equipment | Venuelution</title><link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}"><link rel="stylesheet" href="{% static 'accounts/app.css' %}"></head>
+<body><main class="main-content utility-page"><header class="topbar"><div class="breadcrumb"><a href="{% url 'equipment:inventory' %}">Equipment inventory</a><b>/</b> Update</div></header><section class="welcome"><div><p class="section-kicker">ICONS department</p><h1>{{ item.name }}</h1><p>Reserved quantity is managed only by approved booking allocation.</p></div></section><section class="panel activity-panel glass-form"><form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary-button" type="submit">Save changes</button></form></section></main></body></html>

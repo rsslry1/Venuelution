@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{{ queue_title }} | Venuelution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}" />
+    <link rel="stylesheet" href="{% static 'accounts/app.css' %}" />
+  </head>
+  <body>
+    <main class="main-content utility-page">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <a href="{% url 'accounts:dashboard' %}">Dashboard</a><b>/</b> {{ queue_title }}
+        </div>
+      </header>
+      <section class="welcome">
+        <div>
+          <p class="section-kicker">Review queue</p>
+          <h1>{{ queue_title }}</h1>
+          <p>Review the requests requiring your attention.</p>
+        </div>
+      </section>
+      {% for message in messages %}
+      <p class="message">{{ message }}</p>
+      {% endfor %}
+      <section class="panel activity-panel glass-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Resident</th>
+              <th>Venue</th>
+              <th>Schedule</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in bookings %}
+            <tr>
+              <td><strong>{{ booking.event_name }}</strong></td>
+              <td>{{ booking.resident }}</td>
+              <td>{{ booking.venue }}</td>
+              <td>{{ booking.start_at|date:"d M Y, H:i" }}</td>
+              <td class="actions">
+                {% if queue_title == 'Venue requests' %}
+                <form class="inline-form" method="post" action="{% url 'bookings:venue_review' booking.pk 'approve' %}">{% csrf_token %}<button class="action-link approve" type="submit">Approve</button></form>
+                <a class="action-link" href="{% url 'bookings:venue_review' booking.pk 'reject' %}">Reject</a>
+                {% elif queue_title == 'Equipment requests' %}
+                <form class="inline-form" method="post" action="{% url 'bookings:equipment_ready' booking.pk %}">{% csrf_token %}<button class="action-link approve" type="submit">Mark ready</button></form>
+                {% else %}
+                <form class="inline-form" method="post" action="{% url 'bookings:review_cancellation' booking.pk 'approve' %}">{% csrf_token %}<button class="action-link approve" type="submit">Approve</button></form>
+                <form class="inline-form" method="post" action="{% url 'bookings:review_cancellation' booking.pk 'reject' %}">{% csrf_token %}<button class="action-link" type="submit">Keep booking</button></form>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5">Nothing needs review.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>

@@ -36,8 +36,7 @@
       <section class="panel activity-panel glass-form">
         <h2>Create an account</h2>
         <form method="post">
-          {% csrf_token %}<input type="hidden" name="action" value="create" />{{
-          form.as_p }}<button class="primary-button" type="submit">
+          {% csrf_token %}<input type="hidden" name="action" value="create" />{{ form.as_p }}<button class="primary-button" type="submit">
             Create account
           </button>
         </form>
