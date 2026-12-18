@@ -1,313 +1,344 @@
 # Cultural Venue and Equipment Booking Management System
 
-## 1. Project Title
+## Project Title
 
 **Cultural Venue and Equipment Booking Management System**
 
-A Django-based web application for managing venue reservations and equipment booking for events.
+## Project Overview
 
----
+The Cultural Venue and Equipment Booking Management System is a database-driven web application for managing venue reservations and equipment allocations for cultural and community events.
 
-## 2. Project Description
+The system addresses the difficulty of coordinating venue availability, equipment inventory, approval requests, schedules, and booking records through separate or manual processes. It is intended for residents or event organizers, venue administrators, equipment administrators, and system administrators.
 
-The **Cultural Venue and Equipment Booking Management System** is a web-based application designed to manage the reservation of venues and the scheduling of equipment for events.
+The application provides a centralized booking workflow, prevents scheduling conflicts and equipment over-allocation, sends booking notifications, and maintains activity and reporting records.
 
-The system allows users to check venue availability, select a venue, choose the equipment they need, specify quantities, select a booking date and time, and submit a booking request for approval.
-
-The system will initially support two venues:
-
-- **Cultural Center**
-- **Pavilion**
-
-The system is designed to allow the Administrator to add additional buildings, rooms, halls, or establishments in the future.
-
-The system has four main roles:
-
-- **Administrator** – manages the overall system, users, venues, equipment, bookings, and reports.
-- **Cultural Department** – reviews, approves, or rejects venue booking requests.
-- **ICONS Department** – manages equipment availability, preparation, and allocation.
-- **User / Booker** – submits venue and equipment booking requests and monitors their booking status.
-
-The project uses **Django, Python, MySQL, HTML, CSS, JavaScript, and MySQL Workbench**.
-
----
-
-## 3. Objectives
+## Project Objectives
 
 ### General Objective
 
-To develop a centralized web-based system for managing cultural venue reservations and equipment scheduling while maintaining accurate and consistent database records.
+To develop a centralized Django-based application that manages cultural venue reservations and equipment scheduling accurately and efficiently.
 
 ### Specific Objectives
 
-- Provide a centralized platform for booking venues.
-- Allow users to check venue availability by date and time.
-- Allow users to request multiple equipment types and quantities.
-- Check equipment availability for the selected booking schedule.
-- Prevent conflicting venue bookings.
-- Prevent over-allocation of equipment.
-- Provide an approval workflow for booking requests.
-- Allow the Cultural Department to approve or reject booking requests.
-- Allow the ICONS Department to manage equipment allocation.
-- Allow administrators to manage users, venues, equipment, and system information.
-- Maintain booking status and history.
-- Apply relational database concepts such as foreign keys, stored procedures, views, and transactions.
+- Provide role-based authentication and account management.
+- Allow residents to submit venue and equipment booking requests.
+- Check venue capacity and prevent conflicting venue reservations.
+- Check and control equipment availability, reservations, and usage.
+- Implement a clear approval and cancellation workflow.
+- Record notifications and activity history for accountability.
+- Generate booking, venue, and equipment reports.
+- Use relational database concepts, model validation, transactions, and stored procedures.
 
----
+## Student Information
 
-## 4. Key Features
+| Information | Details |
+|---|---|
+| Full Name | [Russel Rey F. Lupian] |
+| Course | [Master in Information Technology] |
+| Year and Section | [1A] |
+
+## Features
 
 ### User Authentication and Role Management
 
-- User login
-- Role-based access
-- Administrator, Cultural Department, ICONS Department, and User roles
-
-### Venue Management
-
-- Add and manage venues
-- Set venue capacity
-- Activate or deactivate venues
-- View venue information
-
-### Venue Availability
-
-- View available venues
-- Check availability by date and time
-- Select start and end time
-- Prevent conflicting venue bookings
+- Login and logout
+- Public account registration with administrator activation
+- Role-based access for residents, venue administrators, equipment administrators, and application administrators
+- Protected routes and Django CSRF protection
 
 ### Booking Management
 
-- Create booking requests
-- Select a venue
-- Enter event name and purpose
-- Specify expected attendees
-- Select booking date and time
-- View booking status
-- View booking history
+- Submit booking requests with event name, purpose, attendee count, venue, date, and time
+- View personal booking history and upcoming bookings
+- Track booking status, approval details, and cancellation requests
+- Prevent past-date bookings, invalid time ranges, venue conflicts, and capacity violations
+- Submit cancellation requests and review them through the administrative queue
+
+### Venue Management
+
+- Add, update, activate, and deactivate venues
+- Manage venue capacity and venue images
+- Display venue availability and schedule information
 
 ### Equipment Management
 
-- Manage equipment categories
-- Manage equipment inventory
-- Track equipment quantities
-- Monitor equipment condition
-- Monitor equipment availability
+- Manage equipment categories and inventory
+- Track total, reserved, and in-use quantities
+- Activate or deactivate equipment
+- Select multiple equipment items and quantities in a booking
+- Prevent requested quantities from exceeding available inventory
 
-### Equipment Booking
+### Approval and Allocation Workflow
 
-- Select multiple equipment types
-- Specify quantity for each equipment item
-- Check equipment availability
-- Prevent equipment over-allocation
+1. A resident submits a booking.
+2. The venue administrator approves or rejects the venue request.
+3. An approved booking moves to equipment review.
+4. The equipment administrator reserves the requested inventory.
+5. The booking becomes confirmed or follows the cancellation process.
+6. The system updates inventory and records activity history.
 
-### Approval Workflow
-
-1. User submits a booking request.
-2. Cultural Department reviews the request.
-3. Cultural Department approves or rejects the request.
-4. If approved, the ICONS Department receives the equipment request.
-5. ICONS Department checks and prepares the equipment.
-6. The system records the equipment allocation.
-
-### Notifications
+### Notifications and Reports
 
 - Booking status notifications
-- Booking-related notifications
-- Updates for users and responsible departments
+- Read and unread notification states
+- Booking cancellation and approval history
+- Administrative booking reports
+- Calendar, queue, inventory, and activity views
 
-### Reports and History
+## Technologies Used
 
-- Booking history
-- Booking status records
-- Equipment schedules
-- Equipment allocation records
-- System reports
-
----
-
-## 5. Technology Stack
-
-| Technology | Purpose |
+| Technology | Use |
 |---|---|
-| **Python** | Main programming language |
-| **Django** | Web application framework |
-| **HTML** | Web page structure |
-| **CSS** | Interface styling |
-| **JavaScript** | Client-side functionality |
-| **MySQL** | Relational database |
-| **MySQL Workbench** | Database design and management |
-| **Git** | Version control |
-| **GitHub** | Source code repository |
+| Python | Main programming language |
+| Django 5.2 | Web framework and application architecture |
+| HTML5 | Page structure |
+| CSS | Application styling and responsive layout |
+| JavaScript | Client-side interactions |
+| MySQL 8+ | Relational database |
+| MySQL Workbench | Database administration and schema/procedure management |
+| Django ORM | Models, relationships, migrations, and database queries |
+| Stored Procedures | Transactional equipment reservation |
+| Git | Source control |
+| GitHub | Repository hosting |
 
----
+## Software Design
 
-## 6. Project Structure
+### System Architecture
 
-```text
-cultural-venue-booking-system/
-│
-├── src/
-│   ├── manage.py
-│   ├── project/
-│   ├── accounts/
-│   │   ├── templates/accounts/
-│   │   └── static/accounts/
-│   ├── venues/
-│   ├── bookings/
-│   └── equipment/
-│
-├── docs/
-│   ├── project-documentation.md
-│   └── database-design.md
-│
-├── uml/
-│   ├── use-case-diagram.png
-│   ├── class-diagram.png
-│   ├── sequence-diagram.png
-│   └── activity-diagram.png
-│
-├── database/
-│   ├── schema.sql
-│   ├── procedures.sql
-│   └── views.sql
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
+The application uses Django's Model-Template-View architecture with separate apps for accounts, venues, equipment, bookings, and notifications.
 
-> The project structure may be modified as development progresses.
+- **Models** define database entities and relationships.
+- **Views** implement authentication, authorization, workflows, and HTTP operations.
+- **Templates** render role-specific user interfaces.
+- **Forms** validate user input.
+- **Services** isolate transaction logic.
+- **Migrations** manage database schema changes.
+- **Static and media files** provide styling, scripts, and uploaded images.
 
----
+### Design Patterns
 
-## 7. Setup/Execution Instructions
+#### Creational Patterns
+
+- **Factory Method:** Django's object and user creation mechanisms, model managers, and form/model factories create `User`, venue, equipment, booking, and notification objects consistently.
+- **Singleton:** Django provides a single application settings configuration through `django.conf.settings`, which centralizes database, security, template, and application configuration.
+
+#### Structural Patterns
+
+- **Facade:** The booking service module provides a simplified interface for the more complex MySQL stored procedure and transaction operations.
+- **Layered Architecture:** Models, forms, views, templates, services, and URL routing divide the system into separate structural layers.
+- **Adapter:** Django's database API and stored-procedure calls act as an adapter between application logic and the MySQL database.
+- **Composite/Collection Organization:** Separate Django apps compose the complete system while each app manages a related responsibility.
+
+#### Behavioral Patterns
+
+- **State:** A `Booking` moves through defined statuses, including pending, venue-approved, equipment-review, equipment-ready, confirmed, cancellation, and rejection states.
+- **Observer:** Django signals are used to trigger related actions, such as account or notification behavior, when application events occur.
+- **Strategy:** Role-specific views and permission checks select the behavior available to each resident or administrative role.
+- **Template Method:** Django's view, form, model, authentication, and framework request-processing mechanisms define reusable processing steps that application-specific code extends.
+
+### SOLID Principles
+
+- **Single Responsibility Principle:** Django apps separate account, venue, equipment, booking, and notification responsibilities.
+- **Open/Closed Principle:** Django models, views, and reusable service functions can be extended for new behavior without replacing existing modules.
+- **Liskov Substitution Principle:** Django's framework base classes and role-related objects maintain compatible interfaces when specialized behavior is implemented.
+- **Interface Segregation Principle:** Each app exposes focused URLs, views, forms, and service operations for its specific domain rather than one large general interface.
+- **Dependency Inversion Principle:** Application workflows depend on Django abstractions such as the ORM and database connection interface instead of directly managing database implementation details in most user-facing views.
+
+### Object-Oriented Principles and Database Design
+
+- Model-Template-View organization
+- Role-based access control
+- Encapsulation through Django model fields and methods
+- Object-oriented Django models
+- Separation of concerns between apps
+- Foreign-key relationships and protected records
+- Transactional inventory updates
+- Validation at the model and form levels
+- Unique constraints for booking equipment entries
+
+### Main Roles
+
+- **Resident:** submits and monitors bookings.
+- **Venue Administrator:** reviews and approves or rejects venue requests.
+- **Equipment Administrator:** reviews, reserves, and releases equipment.
+- **Administrator:** manages accounts, venues, equipment, reports, and activity records.
+
+### Database and Workflow Design
+
+The core relationships connect users to accounts and bookings, venues to bookings, and equipment categories and items to booking equipment records. Booking statuses move a request through pending, venue approval, equipment review, equipment preparation, confirmation, cancellation, or rejection stages.
+
+The `sp_reserve_booking_equipment` MySQL stored procedure locks the booking and inventory records, validates availability, and reserves equipment in one transaction.
+
+### UML Diagrams
+
+#### Use Case Diagram
+
+![Use Case Diagram](UML%20Diagram%20Files/UsecaseDiagram.drawio.png)
+
+#### Class Diagram
+
+![Class Diagram](UML%20Diagram%20Files/Cultural%20Venue%20Booking%20UML%20Class%20Diagram.png)
+
+#### Sequence Diagram
+
+![Sequence Diagram](UML%20Diagram%20Files/sequenceDiagram.drawio.png)
+
+#### Activity Diagram
+
+![Activity Diagram](UML%20Diagram%20Files/Cultural%20Venue%20Booking%20Activity%20Diagram.png)
+
+## Installation and Setup Instructions
 
 ### Prerequisites
 
-Make sure the following are installed:
-
-- Python
-- Django
-- MySQL Server
-- MySQL Workbench
+- Python 3.10 or later
+- MySQL 8 or later
 - Git
+- MySQL Workbench is recommended
 
-### Step 1: Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone <repository-url>
-cd cultural-venue-booking-system
+cd Venuelution
 ```
 
-### Step 2: Create a Virtual Environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-For Windows:
+Activate it on Windows:
 
 ```bash
 venv\Scripts\activate
 ```
 
-### Step 3: Install Dependencies
+On macOS or Linux:
+
+```bash
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 4: Create the MySQL Database
+### 4. Configure MySQL
 
-Open MySQL or MySQL Workbench and create the project database.
+Create the database:
 
 ```sql
-CREATE DATABASE cultural_booking_db;
+CREATE DATABASE db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-The project uses the MySQL `eventmanagement` database configured in
-`src/project/settings.py`. Run migrations to create the tables and install the
-stored procedure:
+Then update the database settings in [settings.py](src/project/settings.py) if needed:
+
+```python
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": "db",
+        "USER": "root",
+        "PASSWORD": "<database-password>",
+        "HOST": "localhost",
+        "PORT": "3306",
+    }
+}
+```
+
+Do not commit real database passwords. The current default credentials in `settings.py` are intended only for local development and should be changed before deployment.
+
+### 5. Apply Migrations
 
 ```bash
-python src/manage.py migrate
+cd src
+python manage.py makemigrations
+python manage.py migrate
 ```
 
-`sp_reserve_booking_equipment` is called by the ICONS equipment-ready action.
-It locks the booking and the requested inventory rows, verifies availability,
-and increments the reserved quantities in one database transaction.
+### 6. Install the Stored Procedure
 
-`database/procedures.sql` is also provided for viewing or manual installation
-in MySQL Workbench.
-
-### Step 5: Run Django Migrations
-
-```bash
-python src/manage.py makemigrations
-python src/manage.py migrate
-```
-
-### Step 6: Create an Administrator Account
-
-```bash
-python src/manage.py createsuperuser
-```
-
-Follow the instructions to create the administrator account.
-
-### Step 7: Run the Development Server
-
-```bash
-python src/manage.py runserver
-```
-
-Open the application in a browser:
+From MySQL Workbench or the MySQL client, run:
 
 ```text
-http://127.0.0.1:8000/accounts/login/
+database/procedures.sql
 ```
 
----
+The procedure must be installed after the Django migrations create the application tables.
 
-## 8. UML Diagrams
+### 7. Create an Administrator Account
 
-The following UML diagrams represent the proposed system design.
+```bash
+python manage.py createsuperuser
+```
 
-### Use Case Diagram
+Create the account with a strong password and assign the administrator role through the account management interface or Django admin.
 
-The Use Case Diagram identifies the major actors and the functionalities they perform in the system.
+### 8. Run the Application
 
-**Actors:**
+```bash
+python manage.py runserver
+```
 
-- Administrator
-- Cultural Department
-- ICONS Department
-- User / Booker
+Open:
 
-![Use Case Diagram](UML%20Diagram%20Files/UsecaseDiagram.drawio.png)
+```text
+http://127.0.0.1:8000/
+```
 
----
+The application redirects to the login page.
 
-### Class Diagram
+## Screenshots
 
-The Class Diagram represents the major classes, attributes, methods, and relationships of the system.
+Add final deployment screenshots to this section before project submission. Recommended screenshots:
 
-![Class Diagram](UML%20Diagram%20Files/Cultural%20Venue%20Booking%20UML%20Class%20Diagram.png)
+### Login Screen
 
----
+`[Insert screenshot of the login and account registration interface]`
 
-### Sequence Diagram
+### Resident Dashboard
 
-The Sequence Diagram illustrates the interaction between the user and system components during a major operation, such as submitting a venue and equipment booking request.
+`[Insert screenshot of the resident dashboard]`
 
-![Sequence Diagram](UML%20Diagram%20Files/sequenceDiagram.drawio.png)
+### Booking Management
 
----
+`[Insert screenshot of the booking form or booking history]`
 
-### Activity Diagram
+### Venue and Equipment Management
 
-The Activity Diagram illustrates the workflow of the booking process, including availability checking, booking submission, approval or rejection, and equipment allocation.
+`[Insert screenshot of venue or inventory management]`
 
-![Activity Diagram](UML%20Diagram%20Files/Cultural%20Venue%20Booking%20Activity%20Diagram.png)
+### Administrative Screens
+
+`[Insert screenshot of the account management or administrative dashboard]`
+
+### Reports and Calendar
+
+`[Insert screenshot of booking reports or the calendar view]`
+
+## Known Limitations
+
+- Database credentials are currently stored directly in Django settings for local development and are not yet managed through environment variables.
+- Final UI screenshots are not included until captured from the deployed application.
+- The workflow is designed for a fixed set of roles; custom role permissions may require additional configuration.
+- Notifications are currently stored and shown within the application rather than sent through email or push services.
+- Availability is checked within the application and database transaction, but external calendar synchronization is not provided.
+- The project requires a running MySQL server and the stored procedure must be installed manually.
+- Automated test coverage may not cover every role, status transition, and browser-specific scenario.
+
+## Future Improvements
+
+- Move database and security settings completely to environment variables.
+- Add email, SMS, or push notifications.
+- Add online payment and refundable deposit handling.
+- Add QR code-based booking verification and equipment release.
+- Add advanced analytics and exportable PDF or Excel reports.
+- Add calendar integration and event reminders.
+- Improve responsive and accessibility features.
+- Add automated CI/CD testing and deployment.
+- Support recurring bookings and waitlists.
+- Add optional photo or document attachments for event proposals.
