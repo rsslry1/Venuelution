@@ -1,0 +1,114 @@
+Requirements Assessment
+Your project is partially sufficient. The Django application, UI, authentication, roles, and one database procedure are implemented, but it does not yet fully meet the assignment requirements.
+
+What Is Already Complete
+Django project with 5 apps: accounts, venues, equipment, bookings, notifications.
+Django models for venues, equipment, bookings, users, and notifications.
+Foreign keys, constraints, validations, and relationship fields.
+Login, logout, signup, sessions, CSRF protection, and role restrictions.
+Four roles:
+Administrator
+Resident
+Venue Admin
+Equipment Admin
+Dashboard/landing page, booking forms, calendar, history, queues, and reports.
+One stored procedure:
+sp_reserve_booking_equipment
+procedures.sql
+Integrated through services.py
+Django migrations and tests.
+15 automated tests are passing:
+python manage.py check: passed
+python manage.py test: 15 tests passed
+UML diagrams and README are included.
+Missing Requirements
+1. At Least Three Stored Procedures
+Only one stored procedure exists.
+
+Add procedures for at least three different business transactions:
+
+sp_create_booking
+
+Creates a venue booking.
+Returns or signals validation errors.
+sp_approve_booking
+
+Updates a pending booking to approved or equipment review.
+sp_reject_booking
+
+Updates a booking and records the rejection reason.
+sp_cancel_booking
+
+Records cancellation and restores reserved equipment.
+sp_update_booking_status
+
+Moves a booking through the remaining workflow states.
+Because the rubric explicitly mentions five stored procedures, aim for five rather than only the minimum three.
+
+Both procedures.sql and the Django migration installation must include all procedures.
+
+2. At Least Two Database Views
+There are currently no SQL views.
+
+Create a database/views.sql containing at least:
+
+Booking status summary
+
+Event name
+Venue
+Booker
+Status
+Start/end date
+Equipment requested
+Venue utilization report
+
+Venue name
+Number of bookings
+Confirmed bookings
+Cancelled/rejected bookings
+Capacity
+Also:
+
+Query the views using Django database cursors.
+Display them on the reports page.
+Explain their purpose during defense.
+3. Transaction Procedures Must Be Demonstrated Through the UI
+The user interface demonstrates equipment reservation, venue approval, cancellation, and reports, but only equipment reservation calls a stored procedure.
+
+Each required procedure must be called from a real Django form/action and demonstrated during the final presentation.
+
+4. SQL Submission Script Is Incomplete
+schema.sql provides a reference database, but:
+
+No complete view script exists.
+No complete multi-procedure script exists.
+Django migrations currently create the application tables.
+You should provide SQL scripts that can recreate the database after migrations, including tables, procedures, and views.
+
+5. Presentation Materials
+The source includes UML diagrams, but I could not find a presentation slides file or a formal project-defense document.
+
+Create:
+
+Presentation slides
+ERD explanation
+Stored-procedure demonstration sequence
+Database-view explanation
+Complete system workflow demonstration
+6. Configuration/Lacking Documentation
+A few cleanup items:
+
+Database credentials are hard-coded in settings.py.
+README database names are inconsistent: cultural_booking_db and eventmanagement versus settings name db.
+There is no complete project-documentation section in Documentation/.
+Move database credentials to environment variables before submission.
+Final Verdict
+ERD/UI/authentication portion: Likely sufficient.
+
+Database stored-procedure requirement: Insufficient.
+
+Database-view requirement: Not met.
+
+Business transaction demonstration: Partially met.
+
+Overall: Not yet fully ready for the rubric. The two highest-priority additions are three or more more stored procedures and at least two database views wired into the reports UI.

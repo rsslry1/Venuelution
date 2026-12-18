@@ -33,9 +33,9 @@ To develop a centralized Django-based application that manages cultural venue re
 
 | Information | Details |
 |---|---|
-| Full Name | [Russel Rey F. Lupian] |
-| Course | [Master in Information Technology] |
-| Year and Section | [1A] |
+| Full Name | Russel Rey F. Lupian |
+| Course | Master in Information Technology |
+| Year and Section | 1A |
 
 ## Features
 
@@ -298,27 +298,31 @@ Add final deployment screenshots to this section before project submission. Reco
 
 ### Login Screen
 
-`[Insert screenshot of the login and account registration interface]`
+![login interface](Documentation/img/login.png) 
+![Account registration](Documentation/img/account_creation.png)
 
 ### Resident Dashboard
 
-`[Insert screenshot of the resident dashboard]`
+![Resident dashboard](Documentation/img/resident_dashboard.png) 
+
 
 ### Booking Management
 
-`[Insert screenshot of the booking form or booking history]`
+![Booking Request](Documentation/img/booking_request.png) 
 
 ### Venue and Equipment Management
 
-`[Insert screenshot of venue or inventory management]`
+![Venue Admin Dashboard](Documentation/img/venue_dashboard.png) 
+![Venue Request Management](Documentation/img/venue_request.png) 
 
 ### Administrative Screens
 
-`[Insert screenshot of the account management or administrative dashboard]`
+![Venue Admin Dashboard](Documentation/img/venue_dashboard.png) 
+![Account Management](Documentation/img/account_management.png)
 
-### Reports and Calendar
+### Calendar
 
-`[Insert screenshot of booking reports or the calendar view]`
+![Calendar of Activities](Documentation/img/calendar.png)
 
 ## Known Limitations
 
