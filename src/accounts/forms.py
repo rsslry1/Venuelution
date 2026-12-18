@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth import password_validation
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
@@ -95,6 +96,58 @@ class AccountProvisionForm(UserCreationForm):
         user.first_name = self.cleaned_data["first_name"]
         user.email = self.cleaned_data["email"]
         user.is_active = True
+        if commit:
+            user.save()
+            user.account_profile.role = self.cleaned_data["role"]
+            user.account_profile.save(update_fields=["role"])
+        return user
+
+
+class AccountEditForm(forms.ModelForm):
+    """Administrator form for the editable details of an existing account."""
+
+    role = forms.ChoiceField(choices=AccountProfile.Role.choices)
+    is_active = forms.BooleanField(required=False, label="Account is active")
+    password1 = forms.CharField(
+        required=False,
+        label="New password",
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        help_text="Leave blank to keep the current password.",
+    )
+    password2 = forms.CharField(
+        required=False,
+        label="Confirm new password",
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+
+    class Meta:
+        model = User
+        fields = ("username", "first_name", "email", "is_active")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.fields["role"].initial = self.instance.account_profile.role
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password1 = cleaned_data.get("password1")
+        password2 = cleaned_data.get("password2")
+        if password1 or password2:
+            if password1 != password2:
+                self.add_error("password2", "The passwords do not match.")
+            elif password1:
+                try:
+                    password_validation.validate_password(password1, self.instance)
+                except forms.ValidationError as error:
+                    self.add_error("password1", error)
+        return cleaned_data
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        password = self.cleaned_data.get("password1")
+        if password:
+            user.set_password(password)
         if commit:
             user.save()
             user.account_profile.role = self.cleaned_data["role"]

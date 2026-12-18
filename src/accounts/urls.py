@@ -11,5 +11,6 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("dashboard/", views.dashboard_view, name="dashboard"),
     path("manage/", views.manage_accounts, name="manage_accounts"),
+    path("manage/<int:pk>/edit/", views.edit_account, name="edit_account"),
     path("manage/<int:pk>/", views.update_account, name="update_account"),
 ]

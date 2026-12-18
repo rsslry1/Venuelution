@@ -1,16 +1,56 @@
+{% load static %}
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ action }} | Venuelution</title>
+    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}" />
+    <link rel="stylesheet" href="{% static 'accounts/app.css' %}" />
   </head>
   <body>
-    <main>
-      <h1>{{ action }}</h1>
-      <p>{{ booking.event_name }}</p>
-      <form method="post">
-        {% csrf_token %}{{ form.as_p }}<button type="submit">Submit</button>
-      </form>
+    <main class="main-content utility-page">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="{% url 'accounts:dashboard' %}">Dashboard</a><b>/</b> {{ action }}</div>
+      </header>
+      <section class="welcome">
+        <div>
+          <p class="section-kicker">{% if is_venue_rejection %}Venue review{% else %}Booking request{% endif %}</p>
+          <h1>{{ action }}</h1>
+          <p>{% if is_venue_rejection %}Provide a clear reason for the resident before completing this decision.{% else %}Add the information needed to complete this request.{% endif %}</p>
+        </div>
+      </section>
+      <section class="panel activity-panel rejection-layout">
+        <div class="booking-summary">
+          <div class="summary-heading">
+            <p class="section-kicker">Booking to review</p>
+            <span class="review-badge">Pending decision</span>
+          </div>
+          <h2>{{ booking.event_name }}</h2>
+          <dl>
+            <div><dt>Resident</dt><dd>{{ booking.resident }}</dd></div>
+            <div><dt>Venue</dt><dd>{{ booking.venue.name }}</dd></div>
+            <div><dt>Schedule</dt><dd>{{ booking.start_at|date:"d M Y, H:i" }}<br>to {{ booking.end_at|date:"d M Y, H:i" }}</dd></div>
+            <div><dt>Purpose</dt><dd>{{ booking.purpose }}</dd></div>
+          </dl>
+        </div>
+        <form class="rejection-form decision-card" method="post">
+          <p class="section-kicker">Decision</p>
+          <h2>Reason for rejection</h2>
+          <p class="decision-help">This message will be shared with the resident so they understand why the venue cannot be approved.</p>
+          {% csrf_token %}
+          {{ form.as_p }}
+          <div class="rejection-actions">
+            {% if is_venue_rejection %}
+              <a class="secondary-button" href="{% url 'bookings:venue_queue' %}">Back to requests</a>
+              <button class="primary-button" type="submit">Reject venue request</button>
+            {% else %}
+              <a class="secondary-button" href="{% url 'bookings:my_bookings' %}">Back to my bookings</a>
+              <button class="primary-button" type="submit">{{ action }}</button>
+            {% endif %}
+          </div>
+        </form>
+      </section>
     </main>
   </body>
 </html>

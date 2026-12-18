@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Edit account | Venuelution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}" />
+    <link rel="stylesheet" href="{% static 'accounts/app.css' %}" />
+  </head>
+  <body>
+    <main class="main-content utility-page">
+      <header class="topbar">
+        <div class="breadcrumb"><a href="{% url 'accounts:dashboard' %}">Administrator</a><b>/</b><a href="{% url 'accounts:manage_accounts' %}">Accounts</a><b>/</b> Edit</div>
+      </header>
+      <section class="welcome">
+        <div>
+          <p class="section-kicker">Account management</p>
+          <h1>Edit {{ account_user.username }}</h1>
+          <p>Update account identity, contact information, access, or password.</p>
+        </div>
+      </section>
+      <section class="panel activity-panel glass-form">
+        {% if protected_access %}
+        <p class="message">Role and activation are protected for this account. Its contact details and password can still be updated.</p>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <div class="actions">
+            <button class="primary-button" type="submit">Save changes</button>
+            <a class="action-link" href="{% url 'accounts:manage_accounts' %}">Cancel</a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,6 +1,13 @@
+from datetime import datetime, time, timedelta
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
+
+from bookings.models import Booking, BookingEquipment
+from equipment.models import Equipment, EquipmentCategory
+from venues.models import Venue
 
 from .admin import ProvisionUserCreationForm
 from .models import AccountProfile
@@ -128,3 +135,76 @@ class AuthenticationPageTests(TestCase):
         self.assertContains(accounts_response, "Account management")
         self.assertEqual(calendar_response.status_code, 200)
         self.assertContains(calendar_response, "Calendar")
+
+    def test_administrator_can_edit_account_details_and_role(self):
+        administrator = User.objects.create_superuser(
+            username="admin", password="Strong-local-password-682!"
+        )
+        resident = User.objects.create_user(
+            username="resident", email="old@example.com", password="password123"
+        )
+        self.client.force_login(administrator)
+
+        response = self.client.post(
+            reverse("accounts:edit_account", args=[resident.pk]),
+            {
+                "username": "updated-resident",
+                "first_name": "Updated Resident",
+                "email": "updated@example.com",
+                "role": AccountProfile.Role.VENUE_ADMIN,
+                "is_active": "on",
+                "password1": "",
+                "password2": "",
+            },
+        )
+
+        self.assertRedirects(response, reverse("accounts:manage_accounts"))
+        resident.refresh_from_db()
+        self.assertEqual(resident.username, "updated-resident")
+        self.assertEqual(resident.first_name, "Updated Resident")
+        self.assertEqual(resident.email, "updated@example.com")
+        self.assertEqual(resident.account_profile.role, AccountProfile.Role.VENUE_ADMIN)
+
+    def test_non_administrator_cannot_edit_an_account(self):
+        resident = User.objects.create_user("resident", password="password123")
+        other_user = User.objects.create_user("other", password="password123")
+        self.client.force_login(resident)
+
+        response = self.client.get(reverse("accounts:edit_account", args=[other_user.pk]))
+
+        self.assertRedirects(response, reverse("accounts:dashboard"))
+
+    def test_dashboard_schedule_uses_calendar_events_and_live_equipment_usage(self):
+        resident = User.objects.create_user("resident", password="password123")
+        equipment_admin = User.objects.create_user("equipment", password="password123")
+        equipment_admin.account_profile.role = AccountProfile.Role.EQUIPMENT_ADMIN
+        equipment_admin.account_profile.save()
+        venue = Venue.objects.create(name="Hall", capacity=50)
+        category = EquipmentCategory.objects.create(name="Audio")
+        equipment = Equipment.objects.create(
+            category=category, name="Speaker", total_quantity=10
+        )
+        start = timezone.make_aware(datetime.combine(timezone.localdate(), time(hour=9)))
+        booking = Booking.objects.create(
+            resident=resident,
+            venue=venue,
+            event_name="Today's calendar event",
+            purpose="Test",
+            expected_attendees=10,
+            start_at=start,
+            end_at=start + timedelta(hours=2),
+            status=Booking.Status.CONFIRMED,
+        )
+        BookingEquipment.objects.create(booking=booking, equipment=equipment, quantity=3)
+
+        self.client.force_login(resident)
+        resident_dashboard = self.client.get(reverse("accounts:dashboard"))
+        self.assertEqual(
+            resident_dashboard.context["schedule"][0]["title"],
+            "Today's calendar event",
+        )
+
+        self.client.force_login(equipment_admin)
+        equipment_dashboard = self.client.get(reverse("accounts:dashboard"))
+        self.assertEqual(equipment_dashboard.context["metrics"][2]["value"], 3)
+        self.assertEqual(equipment_dashboard.context["chart_unit"], "%")

@@ -33,16 +33,57 @@
         <div class="equipment-heading">
           <p class="section-kicker">Optional</p>
           <h2>Equipment request</h2>
-          <p>Add only the items your event requires.</p>
+          <p>Select an item and quantity. The picker shows its current available stock.</p>
         </div>
-        {{ formset.management_form }}{% for equipment_form in formset %}
+        {{ formset.management_form }}
+        <div id="equipment-forms">
+        {% for equipment_form in formset %}
         <div class="equipment-row">
-          {{ equipment_form.non_field_errors }}{{ equipment_form.as_p }}
+          {{ equipment_form.non_field_errors }}{{ equipment_form.id }}
+          <p>{{ equipment_form.equipment.label_tag }}{{ equipment_form.equipment }}{{ equipment_form.equipment.errors }}</p>
+          <p>{{ equipment_form.quantity.label_tag }}{{ equipment_form.quantity }}{{ equipment_form.quantity.errors }}</p>
+          <button class="remove-equipment" type="button">Remove item</button>
         </div>
-        {% endfor %}<button class="primary-button" type="submit">
+        {% endfor %}
+        </div>
+        <template id="equipment-empty-form">
+          <div class="equipment-row">
+            {{ formset.empty_form.non_field_errors }}{{ formset.empty_form.id }}
+            <p>{{ formset.empty_form.equipment.label_tag }}{{ formset.empty_form.equipment }}{{ formset.empty_form.equipment.errors }}</p>
+            <p>{{ formset.empty_form.quantity.label_tag }}{{ formset.empty_form.quantity }}{{ formset.empty_form.quantity.errors }}</p>
+            <button class="remove-equipment" type="button">Remove item</button>
+          </div>
+        </template>
+        <button id="add-equipment" class="secondary-button" type="button">+ Add another equipment item</button>
+        <button class="primary-button" type="submit">
           Submit for review
         </button>
       </form>
     </main>
+    <script>
+      (() => {
+        const forms = document.querySelector("#equipment-forms");
+        const totalForms = document.querySelector("#id_equipment_requests-TOTAL_FORMS");
+        const template = document.querySelector("#equipment-empty-form");
+        document.querySelector("#add-equipment").addEventListener("click", () => {
+          const index = totalForms.value;
+          const row = template.content.cloneNode(true);
+          row.querySelectorAll("input, select, textarea, label").forEach((element) => {
+            ["name", "id", "for"].forEach((attribute) => {
+              if (element.hasAttribute(attribute)) {
+                element.setAttribute(attribute, element.getAttribute(attribute).replace(/__prefix__/g, index));
+              }
+            });
+          });
+          forms.appendChild(row);
+          totalForms.value = Number(index) + 1;
+        });
+        forms.addEventListener("click", (event) => {
+          if (event.target.classList.contains("remove-equipment")) {
+            event.target.closest(".equipment-row").remove();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

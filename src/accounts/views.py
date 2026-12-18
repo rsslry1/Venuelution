@@ -1,20 +1,27 @@
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView
 from django.db.models import Sum
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from bookings.models import Booking
+from bookings.models import (
+    Booking,
+    BookingEquipment,
+    CALENDAR_STATUSES,
+    EQUIPMENT_IN_USE_STATUSES,
+)
 from equipment.models import Equipment
 from venues.models import Venue
 
-from .forms import AccountProvisionForm, SignUpForm
+from .forms import AccountEditForm, AccountProvisionForm, SignUpForm
 from .models import AccountProfile
+from .pagination import PAGE_SIZE_OPTIONS, paginate
 from .permissions import is_application_administrator
 
 
@@ -79,11 +86,14 @@ def manage_accounts(request):
         messages.success(request, "Account created and activated.")
         return redirect("accounts:manage_accounts")
 
-    users = User.objects.select_related("account_profile").order_by("-date_joined")
+    users, page_size = paginate(
+        request, User.objects.select_related("account_profile").order_by("-date_joined")
+    )
     return render(
         request,
         "accounts/manage_accounts.html",
-        {"form": form, "users": users, "roles": AccountProfile.Role},
+        {"form": form, "users": users, "roles": AccountProfile.Role,
+         "page_obj": users, "page_size": page_size, "page_size_options": PAGE_SIZE_OPTIONS},
     )
 
 
@@ -92,7 +102,7 @@ def update_account(request, pk):
     if not is_application_administrator(request.user) or request.method != "POST":
         return redirect("accounts:dashboard")
 
-    user = User.objects.select_related("account_profile").get(pk=pk)
+    user = get_object_or_404(User.objects.select_related("account_profile"), pk=pk)
     action = request.POST.get("action")
 
     if user == request.user:
@@ -121,6 +131,35 @@ def update_account(request, pk):
             messages.success(request, f"{user.username}'s role was updated.")
 
     return redirect("accounts:manage_accounts")
+
+
+@login_required
+def edit_account(request, pk):
+    if not is_application_administrator(request.user):
+        return redirect("accounts:dashboard")
+
+    user = get_object_or_404(User.objects.select_related("account_profile"), pk=pk)
+    form = AccountEditForm(request.POST or None, instance=user)
+
+    # A profile role is an application permission.  Superuser access must stay
+    # distinct, and an administrator may not lock themselves out of this page.
+    protected_access = user.is_superuser or user == request.user
+    if protected_access:
+        form.fields["role"].disabled = True
+        form.fields["is_active"].disabled = True
+
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        if user == request.user and form.cleaned_data.get("password1"):
+            update_session_auth_hash(request, user)
+        messages.success(request, f"Details for {user.username} were updated.")
+        return redirect("accounts:manage_accounts")
+
+    return render(
+        request,
+        "accounts/edit_account.html",
+        {"form": form, "account_user": user, "protected_access": protected_access},
+    )
 
 
 def dashboard_context(user):
@@ -198,9 +237,9 @@ def dashboard_live_data(user, role, context):
     bookings = Booking.objects.select_related("resident", "venue")
     role_bookings = bookings.filter(resident=user) if role == "resident" else bookings
 
-    today_bookings = role_bookings.filter(start_at__date=today).exclude(
-        status__in=inactive_statuses
-    )
+    # Use the same overlap and approval rule as Calendar for every role.
+    # The schedule is operational (all venue commitments), not a request list.
+    today_bookings = scheduled_bookings_on(today)
     upcoming_bookings = role_bookings.filter(start_at__gte=now).exclude(
         status__in=inactive_statuses
     )
@@ -211,6 +250,7 @@ def dashboard_live_data(user, role, context):
         in_use=Sum("in_use_quantity"),
     )
     available_equipment = sum(item.available_quantity for item in inventory)
+    scheduled_equipment_in_use = equipment_in_use_on(today)
 
     queue = set_dashboard_metrics(
         context,
@@ -221,10 +261,11 @@ def dashboard_live_data(user, role, context):
         upcoming_bookings,
         inventory_totals,
         available_equipment,
+        scheduled_equipment_in_use,
     )
     set_dashboard_requests(context, queue)
     set_dashboard_schedule(context, today_bookings)
-    set_dashboard_chart(context, role_bookings, today, inactive_statuses)
+    set_dashboard_chart(context, role, today)
 
     upcoming_count = upcoming_bookings.count()
     context.update(
@@ -249,10 +290,14 @@ def set_dashboard_metrics(
     upcoming_bookings,
     inventory_totals,
     available_equipment,
+    scheduled_equipment_in_use,
 ):
     pending_count = bookings.filter(status=Booking.Status.PENDING).count()
     reserved_count = inventory_totals["reserved"] or 0
-    in_use_count = inventory_totals["in_use"] or 0
+    manual_in_use_count = inventory_totals["in_use"] or 0
+    # in_use_quantity remains editable for unassigned/manual use. Booked
+    # equipment is added live as soon as its event day arrives.
+    in_use_count = manual_in_use_count + scheduled_equipment_in_use
 
     if role == "admin":
         context["metrics"] = [
@@ -273,8 +318,8 @@ def set_dashboard_metrics(
             {
                 "label": "Equipment in use",
                 "value": in_use_count,
-                "detail": f"{available_equipment} items available",
-                "trend": f"{reserved_count} reserved",
+                "detail": f"{scheduled_equipment_in_use} assigned to today's events",
+                "trend": f"{available_equipment} available",
             },
         ]
         return bookings.filter(
@@ -323,8 +368,8 @@ def set_dashboard_metrics(
             {
                 "label": "Items in use",
                 "value": in_use_count,
-                "detail": "Current inventory use",
-                "trend": "Live",
+                "detail": f"{scheduled_equipment_in_use} assigned to today's events",
+                "trend": "Live schedule",
             },
         ]
         return bookings.filter(status=Booking.Status.EQUIPMENT_REVIEW)
@@ -398,11 +443,66 @@ def set_dashboard_schedule(context, today_bookings):
     ] or [{"time": "—", "title": "No events scheduled", "place": "", "dot": "soft"}]
 
 
-def set_dashboard_chart(context, role_bookings, today, inactive_statuses):
+def day_bounds(day):
+    start = timezone.make_aware(datetime.combine(day, time.min))
+    return start, start + timedelta(days=1)
+
+
+def scheduled_bookings_on(day):
+    """Calendar-visible bookings which overlap a local calendar day."""
+    start, end = day_bounds(day)
+    return Booking.objects.filter(
+        start_at__lt=end, end_at__gt=start, status__in=CALENDAR_STATUSES
+    ).select_related("venue", "resident")
+
+
+def equipment_in_use_on(day):
+    """Booked equipment automatically in use when its event is happening."""
+    start, end = day_bounds(day)
+    return (
+        BookingEquipment.objects.filter(
+            booking__start_at__lt=end,
+            booking__end_at__gt=start,
+            booking__status__in=EQUIPMENT_IN_USE_STATUSES,
+            returned_at__isnull=True,
+        ).aggregate(total=Sum("quantity"))["total"]
+        or 0
+    )
+
+
+def set_dashboard_chart(context, role, today):
     dates = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+    active_venues = Venue.objects.filter(is_active=True).count()
+    total_equipment = Equipment.objects.filter(is_active=True).aggregate(
+        total=Sum("total_quantity")
+    )["total"] or 0
+
+    values = []
+    for day in dates:
+        scheduled = scheduled_bookings_on(day)
+        if role == "venue":
+            occupied = scheduled.values("venue_id").distinct().count()
+            value = round(100 * occupied / active_venues) if active_venues else 0
+        elif role == "equipment":
+            allocated = equipment_in_use_on(day)
+            value = round(100 * allocated / total_equipment) if total_equipment else 0
+        elif role == "resident":
+            occupied = scheduled.values("venue_id").distinct().count()
+            value = round(100 * max(active_venues - occupied, 0) / active_venues) if active_venues else 0
+        else:
+            value = scheduled.count()
+        values.append(value)
+
+    chart_max = 100 if role in {"venue", "equipment", "resident"} else max(4, max(values, default=0))
+    chart_unit = "%" if role in {"venue", "equipment", "resident"} else " events"
     context["chart"] = [
-        role_bookings.filter(start_at__date=day)
-        .exclude(status__in=inactive_statuses)
-        .count()
-        for day in dates
+        {
+            "label": day.strftime("%a"),
+            "value": value,
+            "height": round(100 * value / chart_max) if chart_max else 0,
+        }
+        for day, value in zip(dates, values)
     ]
+    context["chart_max"] = chart_max
+    context["chart_middle"] = round(chart_max / 2)
+    context["chart_unit"] = chart_unit

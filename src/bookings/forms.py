@@ -1,9 +1,17 @@
 from django import forms
 from django.forms import BaseInlineFormSet, inlineformset_factory
+from django.utils import timezone
 
 from equipment.models import Equipment
 
 from .models import Booking, BookingEquipment
+
+
+class EquipmentChoiceField(forms.ModelChoiceField):
+    """Show current stock directly in the equipment picker."""
+
+    def label_from_instance(self, equipment):
+        return f"{equipment.name} ({equipment.available_quantity} available)"
 
 
 class BookingForm(forms.ModelForm):
@@ -28,6 +36,9 @@ class BookingForm(forms.ModelForm):
         self.fields["venue"].queryset = self.fields["venue"].queryset.filter(
             is_active=True
         )
+        # ``datetime-local`` accepts a date-only minimum as the start of that day.
+        self.fields["start_at"].widget.attrs["min"] = timezone.localdate().isoformat()
+        self.fields["end_at"].widget.attrs["min"] = timezone.localdate().isoformat()
 
 
 class BookingEquipmentForm(forms.ModelForm):
@@ -37,7 +48,12 @@ class BookingEquipmentForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["equipment"].queryset = Equipment.objects.filter(is_active=True)
+        equipment_field = EquipmentChoiceField(
+            queryset=Equipment.objects.filter(is_active=True),
+            required=False,
+            label=self.fields["equipment"].label,
+        )
+        self.fields["equipment"] = equipment_field
 
 
 class RequiredEquipmentFormSet(BaseInlineFormSet):

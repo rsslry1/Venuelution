@@ -1,0 +1,9 @@
+{% if page_obj.paginator.count %}
+<div class="table-pagination">
+  <div class="previous-control">{% if page_obj.has_previous %}<a href="?{{ page_parameter|default:'page' }}={{ page_obj.previous_page_number }}&amp;page_size={{ page_size }}">Previous</a>{% endif %}</div>
+  <nav aria-label="Table pages">
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} · {{ page_obj.paginator.count }} records</span>
+  </nav>
+  <div class="next-control">{% if page_obj.has_next %}<a href="?{{ page_parameter|default:'page' }}={{ page_obj.next_page_number }}&amp;page_size={{ page_size }}">Next</a>{% endif %}</div>
+</div>
+{% endif %}

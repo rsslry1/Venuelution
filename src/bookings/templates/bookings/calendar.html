@@ -12,7 +12,12 @@
       .calendar-grid > div { min-height: 130px; padding: 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
       .calendar-grid .day-name { min-height: auto; background: #f2f4f1; color: var(--muted); font-size: 11px; font-weight: 700; text-align: center; }
       .calendar-grid .empty { background: #fafbf9; }
-      .calendar-event { display: block; margin-top: 6px; padding: 5px; border-radius: 4px; background: var(--pale); color: var(--forest); font-size: 10px; line-height: 1.35; }
+      .calendar-grid .past-day { background: #f1f1f1; color: #8a8a8a; }
+      .calendar-grid .past-day::after { content: 'Unavailable'; display: block; margin-top: 8px; color: #8a8a8a; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+      .calendar-event { display: block; margin-top: 6px; padding: 6px; border-radius: 4px; background: var(--pale); color: var(--forest); font-size: 10px; line-height: 1.35; }
+      .calendar-event .event-label { font-weight: 700; }
+      .calendar-event .event-title { display: block; }
+      .calendar-event .event-venue { display: block; margin-top: 2px; }
     </style>
   </head>
   <body>
@@ -28,11 +33,14 @@
         <div class="day-name">Mon</div><div class="day-name">Tue</div><div class="day-name">Wed</div><div class="day-name">Thu</div><div class="day-name">Fri</div><div class="day-name">Sat</div><div class="day-name">Sun</div>
         {% for week in weeks %}
           {% for day in week %}
-            <div class="{% if not day.number %}empty{% endif %}">
+            <div class="{% if not day.number %}empty{% elif day.is_past %}past-day{% endif %}">
               {% if day.number %}
                 <strong>{{ day.number }}</strong>
                 {% for booking in day.events %}
-                  <span class="calendar-event">{{ booking.start_at|date:"H:i" }} - {{ booking.event_name }}<br>{{ booking.venue.name }}</span>
+                  <span class="calendar-event">
+                    <span class="event-title"><span class="event-label">Event:</span> {{ booking.event_name }}</span>
+                    <span class="event-venue"><span class="event-label">Where:</span> {{ booking.venue.name }}</span>
+                  </span>
                 {% endfor %}
               {% endif %}
             </div>

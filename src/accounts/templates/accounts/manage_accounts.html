@@ -43,6 +43,7 @@
       </section>
       <section class="panel activity-panel glass-table">
         <h2>All accounts</h2>
+        {% include "includes/page_size_control.html" %}
         <table>
           <thead>
             <tr>
@@ -95,6 +96,7 @@
               </td>
               <td>{{ user.date_joined|date:"d M Y" }}</td>
               <td>
+                <a class="action-link" href="{% url 'accounts:edit_account' user.pk %}">Edit details</a>
                 {% if not user.is_superuser %}
                 <form
                   class="inline-form"
@@ -125,6 +127,7 @@
             {% endfor %}
           </tbody>
         </table>
+        {% include "includes/pagination.html" %}
       </section>
     </main>
   </body>

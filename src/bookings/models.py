@@ -2,9 +2,26 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 from equipment.models import Equipment
 from venues.models import Venue
+
+
+# A scheduled event has passed venue approval and therefore occupies the
+# venue. Keeping this definition shared prevents calendar/dashboard drift.
+CALENDAR_STATUSES = (
+    "venue_approved",
+    "equipment_review",
+    "equipment_ready",
+    "confirmed",
+    "cancellation_requested",
+)
+EQUIPMENT_IN_USE_STATUSES = (
+    "equipment_ready",
+    "confirmed",
+    "cancellation_requested",
+)
 
 
 class Booking(models.Model):
@@ -52,6 +69,8 @@ class Booking(models.Model):
     def clean(self):
         if self.start_at and self.end_at and self.end_at <= self.start_at:
             raise ValidationError("The end time must be after the start time.")
+        if self.start_at and timezone.localtime(self.start_at).date() < timezone.localdate():
+            raise ValidationError("Bookings cannot be scheduled for a past date.")
         if (
             self.venue_id
             and self.expected_attendees
@@ -89,6 +108,7 @@ class BookingEquipment(models.Model):
         Equipment, on_delete=models.PROTECT, related_name="booking_requests"
     )
     quantity = models.PositiveIntegerField()
+    returned_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [

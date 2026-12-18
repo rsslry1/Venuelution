@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.core.mail import send_mail
 
-from .models import Notification
+from .models import ActivityLog, Notification
 
 
 def notify(recipient, title, message, booking=None):
@@ -23,3 +23,15 @@ def notify_users(users, title, message, booking=None):
     """Create one notification per active recipient without duplicates."""
     for user in users.distinct():
         notify(user, title, message, booking)
+
+
+def log_activity(actor, action, description, booking=None, equipment=None, scope="booking"):
+    """Store an internal audit entry. This never sends email or alerts."""
+    return ActivityLog.objects.create(
+        actor=actor,
+        action=action,
+        scope=scope,
+        description=description,
+        booking=booking,
+        equipment=equipment,
+    )

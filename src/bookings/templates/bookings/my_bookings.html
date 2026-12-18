@@ -17,6 +17,7 @@
       </section>
       {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
       <section class="panel activity-panel glass-table">
+        {% include "includes/page_size_control.html" %}
         <table>
           <thead><tr><th>Event</th><th>Venue</th><th>Schedule</th><th>Status</th><th>Action</th></tr></thead>
           <tbody>
@@ -31,6 +32,7 @@
             {% empty %}<tr><td colspan="5">You have not submitted a booking request yet.</td></tr>{% endfor %}
           </tbody>
         </table>
+        {% include "includes/pagination.html" %}
       </section>
     </main>
   </body>

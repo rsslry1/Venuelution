@@ -535,6 +535,12 @@ a {
   color: #9ba39c;
   font-size: 8px;
 }
+.bar-wrap b {
+  margin-bottom: 5px;
+  color: #5f685f;
+  font-size: 8px;
+  font-weight: 700;
+}
 .insight {
   padding: 15px;
   border-left: 2px solid #dfc38f;

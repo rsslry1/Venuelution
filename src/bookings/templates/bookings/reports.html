@@ -31,8 +31,9 @@
       <section class="panel activity-panel glass-table">
         <div class="panel-heading">
           <h2>Bookings</h2>
-          <span>{{ bookings|length }} total</span>
+          <span>{{ bookings.paginator.count }} total</span>
         </div>
+        {% include "includes/page_size_control.html" with page_obj=booking_page_obj page_parameter="booking_page" %}
         <table>
           <thead>
             <tr>
@@ -63,12 +64,14 @@
             {% endfor %}
           </tbody>
         </table>
+        {% include "includes/pagination.html" with page_obj=booking_page_obj page_parameter="booking_page" %}
       </section>
       <section class="panel activity-panel glass-table">
         <div class="panel-heading">
           <h2>Equipment inventory</h2>
-          <span>{{ equipment|length }} items</span>
+          <span>{{ equipment.paginator.count }} items</span>
         </div>
+        {% include "includes/page_size_control.html" with page_obj=equipment_page_obj page_parameter="equipment_page" %}
         <table>
           <thead>
             <tr>
@@ -95,6 +98,7 @@
             {% endfor %}
           </tbody>
         </table>
+        {% include "includes/pagination.html" with page_obj=equipment_page_obj page_parameter="equipment_page" %}
       </section>
     </main>
   </body>

@@ -31,6 +31,7 @@
       <p class="message">{{ message }}</p>
       {% endfor %}
       <section class="panel activity-panel glass-table">
+        {% include "includes/page_size_control.html" %}
         <table>
           <thead>
             <tr>
@@ -38,6 +39,7 @@
               <th>Resident</th>
               <th>Venue</th>
               <th>Schedule</th>
+              {% if queue_title == 'Equipment requests' %}<th>Requested equipment</th>{% endif %}
               <th>Actions</th>
             </tr>
           </thead>
@@ -48,6 +50,15 @@
               <td>{{ booking.resident }}</td>
               <td>{{ booking.venue }}</td>
               <td>{{ booking.start_at|date:"d M Y, H:i" }}</td>
+              {% if queue_title == 'Equipment requests' %}
+              <td>
+                {% for request in booking.equipment_requests.all %}
+                  {{ request.equipment.name }} &times; {{ request.quantity }}{% if not forloop.last %}<br>{% endif %}
+                {% empty %}
+                  &mdash;
+                {% endfor %}
+              </td>
+              {% endif %}
               <td class="actions">
                 {% if queue_title == 'Venue requests' %}
                 <form class="inline-form" method="post" action="{% url 'bookings:venue_review' booking.pk 'approve' %}">{% csrf_token %}<button class="action-link approve" type="submit">Approve</button></form>
@@ -62,11 +73,12 @@
             </tr>
             {% empty %}
             <tr>
-              <td colspan="5">Nothing needs review.</td>
+              <td colspan="{% if queue_title == 'Equipment requests' %}6{% else %}5{% endif %}">Nothing needs review.</td>
             </tr>
             {% endfor %}
           </tbody>
         </table>
+        {% include "includes/pagination.html" %}
       </section>
     </main>
   </body>

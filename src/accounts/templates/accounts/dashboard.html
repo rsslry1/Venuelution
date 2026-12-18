@@ -57,6 +57,8 @@
             ><span class="nav-icon">▦</span>Cancellation requests</a
           >{% endif %}<a class="nav-item" href="{% url 'bookings:calendar' %}"
             ><span class="nav-icon">◫</span>Calendar</a
+          ><a class="nav-item" href="{% url 'notifications:history' %}"
+            ><span class="nav-icon">H</span>History</a
           >
         </nav>
         <div class="sidebar-bottom">
@@ -201,13 +203,13 @@
           <div class="activity-content">
             <div class="bar-chart">
               <div class="chart-axis">
-                <span>24</span><span>16</span><span>8</span><span>0</span>
+                <span>{{ chart_max }}{{ chart_unit }}</span><span>{{ chart_middle }}{{ chart_unit }}</span><span>0</span>
               </div>
               <div class="bars">
                 {% for bar in chart %}
                 <div class="bar-wrap">
-                  <i style="height: {{ bar }}%"></i
-                  ><span>{{ forloop.counter0|add:8 }}</span>
+                  <i style="height: {{ bar.height }}%" title="{{ bar.value }}{{ chart_unit }}"></i
+                  ><b>{{ bar.value }}{{ chart_unit }}</b><span>{{ bar.label }}</span>
                 </div>
                 {% endfor %}
               </div>

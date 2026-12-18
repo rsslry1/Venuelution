@@ -261,6 +261,23 @@ li img {
 .utility-page .status {
   display: inline-block;
 }
+.table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.page-size-control { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 11px; }
+.page-size-control select { width: auto; padding: 6px 8px; font-size: 11px; }
+.page-size-form { display: flex; align-items: center; gap: 7px; margin: 0; }
+.page-size-form select { width: auto; padding: 6px 8px; font-size: 11px; }
+.table-pagination nav { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.previous-control, .next-control { min-width: 70px; }
+.next-control { text-align: right; }
+.table-pagination nav a { padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; }
 @media (max-width: 650px) {
   .inline-form {
     min-width: 200px;
@@ -289,6 +306,130 @@ li img {
   padding: 4px 14px;
   border-left: 2px solid rgb(195 150 83 / 54%);
   background: rgb(255 255 255 / 26%);
+}
+.equipment-row p:has(input[type="checkbox"]) {
+  display: none;
+}
+.secondary-button,
+.remove-equipment {
+  margin-top: 8px;
+  border: 1px solid rgb(36 67 51 / 22%);
+  background: rgb(255 255 255 / 64%);
+  color: var(--forest);
+}
+.remove-equipment {
+  padding: 6px 9px;
+  font-size: 11px;
+}
+.booking-form .secondary-button {
+  margin: 6px 10px 0 0;
+}
+.rejection-layout {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.85fr) minmax(410px, 1.15fr);
+  max-width: 1050px;
+  margin: 14px auto 0;
+  padding: 0;
+  overflow: hidden;
+  background: rgb(255 255 255 / 70%);
+}
+.booking-summary {
+  padding: 30px;
+  background: linear-gradient(155deg, rgb(232 241 232 / 92%), rgb(246 240 224 / 74%));
+}
+.summary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.review-badge {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgb(195 150 83 / 15%);
+  color: #89692f;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.booking-summary h2 {
+  margin: 17px 0 25px;
+  font-size: 27px;
+}
+.booking-summary dl {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.booking-summary dl > div {
+  padding: 13px 0;
+  border-top: 1px solid rgb(57 84 64 / 12%);
+}
+.booking-summary dt {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.booking-summary dd {
+  margin: 5px 0 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.rejection-form {
+  margin: 0;
+}
+.decision-card {
+  padding: 30px;
+}
+.decision-card h2 {
+  margin: 7px 0 8px;
+  font-size: 24px;
+}
+.decision-help {
+  max-width: 470px;
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.decision-card textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+.decision-card label {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.rejection-actions {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+}
+.rejection-actions .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.rejection-actions .primary-button {
+  margin-top: 0;
+}
+@media (max-width: 650px) {
+  .rejection-layout {
+    grid-template-columns: 1fr;
+    margin-top: 16px;
+  }
+  .booking-summary,
+  .decision-card { padding: 22px; }
 }
 .availability-filter {
   display: flex;

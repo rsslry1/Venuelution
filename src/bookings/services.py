@@ -15,7 +15,7 @@ def reserve_booking_equipment(booking):
 
 @transaction.atomic
 def release_booking_equipment(booking):
-    for request in booking.equipment_requests.select_related("equipment"):
+    for request in booking.equipment_requests.filter(returned_at__isnull=True).select_related("equipment"):
         equipment = Equipment.objects.select_for_update().get(pk=request.equipment_id)
         equipment.reserved_quantity = max(
             0, equipment.reserved_quantity - request.quantity

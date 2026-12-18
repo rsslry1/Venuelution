@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.test import TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -131,3 +132,44 @@ class BookingWorkflowTests(TransactionTestCase):
     def test_equipment_administrator_can_open_inventory(self):
         self.client.force_login(self.equipment_admin)
         self.assertEqual(self.client.get(reverse("equipment:inventory")).status_code, 200)
+
+    def test_equipment_queue_shows_requested_equipment_and_quantity(self):
+        self.booking.status = Booking.Status.EQUIPMENT_REVIEW
+        self.booking.save()
+        self.client.force_login(self.equipment_admin)
+
+        response = self.client.get(reverse("bookings:equipment_queue"))
+
+        self.assertContains(response, "Speaker")
+        self.assertContains(response, "3")
+
+    def test_calendar_labels_approved_event_on_every_spanned_day(self):
+        self.booking.status = Booking.Status.CONFIRMED
+        self.booking.save()
+        booking_date = timezone.localtime(self.booking.start_at).date()
+        self.client.force_login(self.resident)
+
+        response = self.client.get(
+            reverse("bookings:calendar"),
+            {"year": booking_date.year, "month": booking_date.month},
+        )
+
+        self.assertContains(response, "Event:")
+        self.assertContains(response, "Community event")
+        self.assertContains(response, "Where:")
+        self.assertContains(response, "Cultural Center")
+
+    def test_booking_cannot_be_scheduled_for_a_past_date(self):
+        start = timezone.now() - timedelta(days=1)
+        booking = Booking(
+            resident=self.resident,
+            venue=self.venue,
+            event_name="Past event",
+            purpose="This should fail validation.",
+            expected_attendees=10,
+            start_at=start,
+            end_at=start + timedelta(hours=2),
+        )
+
+        with self.assertRaises(ValidationError):
+            booking.full_clean()
