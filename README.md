@@ -177,7 +177,7 @@ The `sp_reserve_booking_equipment` MySQL stored procedure locks the booking and 
 
 #### Class Diagram
 
-![Class Diagram](UML%20Diagram%20Files/2.%20Class%20Diagram.png.png)
+![Class Diagram](UML%20Diagram%20Files/2.%20Class%20Diagram.png)
 
 #### Entity Relationship Diagram
 
