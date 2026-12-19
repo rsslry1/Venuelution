@@ -173,19 +173,29 @@ The `sp_reserve_booking_equipment` MySQL stored procedure locks the booking and 
 
 #### Use Case Diagram
 
-![Use Case Diagram](UML%20Diagram%20Files/UsecaseDiagram.drawio.png)
+![Use Case Diagram](UML%20Diagram%20Files/1.%20Use%20Case.png)
 
 #### Class Diagram
 
-![Class Diagram](UML%20Diagram%20Files/Cultural%20Venue%20Booking%20UML%20Class%20Diagram.png)
+![Class Diagram](UML%20Diagram%20Files/2.%20Class%20Diagram.png.png)
+
+#### Entity Relationship Diagram
+
+![Entity Relationship Diagram](UML%20Diagram%20Files/3.%20ERD%20diagram.png)
+
+#### System Architecture
+
+![System Architecture](UML%20Diagram%20Files/4.%20System%20Architecture.png)
 
 #### Sequence Diagram
 
-![Sequence Diagram](UML%20Diagram%20Files/sequenceDiagram.drawio.png)
+![Booking Venue Sequence Diagram](UML%20Diagram%20Files/5.%20Booking%20-%20Sequence%20Diagram.png)
+
+![Reservation Equipment Sequence Diagram](UML%20Diagram%20Files/6.%20Equipment%20-%20Sequence%20Diagram.png)
 
 #### Activity Diagram
 
-![Activity Diagram](UML%20Diagram%20Files/Cultural%20Venue%20Booking%20Activity%20Diagram.png)
+![Activity Diagram](UML%20Diagram%20Files/7.%20venuelution_activity.drawio.png)
 
 ## Installation and Setup Instructions
 
