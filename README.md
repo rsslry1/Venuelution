@@ -173,7 +173,7 @@ The `sp_reserve_booking_equipment` MySQL stored procedure locks the booking and 
 
 #### Use Case Diagram
 
-![Use Case Diagram](UML%20Diagram%20Files/1.%20Use%20Case.png)
+![Use Case Diagram](UML%20Diagram%20Files/1.%20Use%20Casee.png)
 
 #### Class Diagram
 
