@@ -209,7 +209,7 @@ The `sp_reserve_booking_equipment` MySQL stored procedure locks the booking and 
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/rsslry1/Venuelution.git
 cd Venuelution
 ```
 
